@@ -1,0 +1,6 @@
+{
+  "name": "Kuroshio Sushi & Omakase",
+  "description": "Contemporary Edomae sushi house featuring seasonal nigiri, sashimi, omakase tasting boxes, and counter reservations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

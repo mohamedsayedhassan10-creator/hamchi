@@ -1,0 +1,2958 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikari — Omakase Sushi Bar</title>
+    <meta
+      name="description"
+      content="Hikari — Omakase Sushi Bar. Modern Japanese Edomae omakase, cedar-aged nigiri, and twelve-seat counter dining."
+    />
+    <meta property="og:title" content="Hikari — Omakase Sushi Bar" />
+    <meta
+      property="og:description"
+      content="Modern Japanese Edomae omakase, cedar-aged nigiri, and twelve-seat counter dining."
+    />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Shippori+Mincho:wght@700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.mjs"
+        }
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg-page: #ffffff;
+        --bg-warm: #f3f0ea;
+        --bg-nori: #0b0b0a;
+        --bg-nori-elevated: #141412;
+        --ink-dark: #0b0b0a;
+        --ink-muted: #5c5852;
+        --ink-light: #ffffff;
+        --ink-light-muted: rgba(255, 255, 255, 0.68);
+        --accent: #c8452c;
+        --accent-hover: #b13a23;
+        --hairline-light: rgba(11, 11, 10, 0.12);
+        --hairline-dark: rgba(255, 255, 255, 0.14);
+        --font-ui: "Onest", system-ui, -apple-system, sans-serif;
+        --font-jp: "Shippori Mincho", serif;
+        --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-loader: cubic-bezier(0.76, 0, 0.24, 1);
+      }
+
+      /* Rem-based adaptive grid root scaling */
+      html {
+        font-size: clamp(14px, 0.95vw + 2px, 18px);
+        background-color: var(--bg-page);
+        color: var(--ink-dark);
+        font-family: var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg-page);
+        color: var(--ink-dark);
+        overflow-x: hidden;
+        line-height: 1.5;
+      }
+
+      body.is-locked {
+        overflow: hidden;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .jp {
+        font-family: var(--font-jp);
+        font-weight: 700;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 82rem;
+        margin-inline: auto;
+        padding-inline: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2.75rem;
+        }
+      }
+
+      /* Focus accessibility */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      /* ==========================================================
+         1. PAGE LOADER
+         ========================================================== */
+      .page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 900;
+        background-color: var(--bg-nori);
+        color: var(--ink-light);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 2rem 2.75rem;
+        transform: translateY(0);
+        transition: transform 0.85s var(--ease-loader);
+        will-change: transform;
+      }
+
+      .page-loader.is-done {
+        transform: translateY(-100%);
+        pointer-events: none;
+      }
+
+      .loader-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-light-muted);
+      }
+
+      .loader-center {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1.5rem;
+        border-top: 1px solid var(--hairline-dark);
+        border-bottom: 1px solid var(--hairline-dark);
+        padding-block: 2rem;
+      }
+
+      .loader-brand {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+      }
+
+      .loader-glyph {
+        font-size: clamp(2.4rem, 5vw, 4.5rem);
+        color: var(--accent);
+        line-height: 1;
+      }
+
+      .loader-wordmark {
+        font-size: clamp(2rem, 5vw, 4.5rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      .loader-count {
+        font-size: clamp(2.8rem, 7vw, 6.25rem);
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 0.95;
+      }
+
+      .loader-progress-track {
+        width: 100%;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+      }
+
+      .loader-progress-fill {
+        width: 100%;
+        height: 100%;
+        background: var(--accent);
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+
+      /* ==========================================================
+         2. HEADER
+         ========================================================== */
+      .site-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 200;
+        padding: 1.15rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        color: var(--ink-light);
+        transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
+          backdrop-filter 0.35s ease;
+        border-bottom: 1px solid transparent;
+      }
+
+      @media (min-width: 768px) {
+        .site-header {
+          padding: 1.25rem 2.75rem;
+        }
+      }
+
+      .site-header.is-scrolled {
+        background-color: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        color: var(--ink-dark);
+        border-bottom-color: var(--hairline-light);
+      }
+
+      .header-brand {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.55rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-size: 1.15rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .header-brand .jp {
+        color: var(--accent);
+        font-size: 1.1rem;
+      }
+
+      .header-status {
+        display: none;
+        align-items: center;
+        gap: 0.85rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      @media (min-width: 768px) {
+        .header-status {
+          display: inline-flex;
+        }
+      }
+
+      .status-sep {
+        opacity: 0.4;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-weight: 500;
+      }
+
+      .status-indicator {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background-color: #2f9e66;
+      }
+
+      .status-indicator.is-closed {
+        background-color: var(--accent);
+      }
+
+      .header-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex-shrink: 0;
+      }
+
+      .btn-header {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        height: 2.5rem;
+        padding: 0 1.05rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(11, 11, 10, 0.35);
+        backdrop-filter: blur(8px);
+        color: var(--ink-light);
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .btn-header:hover {
+        background: var(--ink-light);
+        color: var(--ink-dark);
+        border-color: var(--ink-light);
+      }
+
+      .site-header.is-scrolled .btn-header {
+        border-color: var(--hairline-light);
+        background: var(--bg-warm);
+        color: var(--ink-dark);
+      }
+
+      .site-header.is-scrolled .btn-header:hover {
+        background: var(--ink-dark);
+        color: var(--ink-light);
+        border-color: var(--ink-dark);
+      }
+
+      .btn-header-reserve {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--ink-light);
+      }
+
+      .btn-header-reserve:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: var(--ink-light);
+      }
+
+      .site-header.is-scrolled .btn-header-reserve {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--ink-light);
+      }
+
+      /* ==========================================================
+         3A. HERO (Before/After Liquid Cursor Reveal + Watermark)
+         ========================================================== */
+      .hero {
+        position: relative;
+        min-height: 100svh;
+        background-color: var(--bg-nori);
+        color: var(--ink-light);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 5.5rem 1.5rem 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .hero {
+          padding: 6.25rem 2.75rem 2.25rem;
+        }
+      }
+
+      .hero-media {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+      }
+
+      .hero-base-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        filter: brightness(0.76) contrast(1.06);
+        transform: scale(1.04);
+        transition: transform 1.4s var(--ease-expo);
+      }
+
+      body.hero-ready .hero-base-img {
+        transform: scale(1);
+      }
+
+      .hero-liquid-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .hero-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: linear-gradient(
+          180deg,
+          rgba(11, 11, 10, 0.52) 0%,
+          rgba(11, 11, 10, 0.28) 44%,
+          rgba(11, 11, 10, 0.84) 100%
+        );
+        pointer-events: none;
+      }
+
+      .hero-watermark {
+        position: absolute;
+        inset-inline: 0;
+        top: 50%;
+        transform: translateY(-54%);
+        z-index: 3;
+        text-align: center;
+        font-size: clamp(5.5rem, 20vw, 19rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 0.85;
+        color: rgba(255, 255, 255, 0.085);
+        user-select: none;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      .hero-inner {
+        position: relative;
+        z-index: 5;
+        width: 100%;
+        max-width: 82rem;
+        margin-inline: auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 2.25rem;
+      }
+
+      .hero-top-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.78rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.76);
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.7s var(--ease-expo), transform 0.7s var(--ease-expo);
+      }
+
+      body.hero-ready .hero-top-hint {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .hero-main-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        align-items: end;
+      }
+
+      @media (min-width: 960px) {
+        .hero-main-row {
+          grid-template-columns: 1.35fr 0.65fr;
+          gap: 3rem;
+        }
+      }
+
+      .hero-headline {
+        margin: 0;
+        font-size: clamp(2.5rem, 5.4vw, 5rem);
+        font-weight: 600;
+        line-height: 1.03;
+        letter-spacing: -0.03em;
+      }
+
+      .hero-line-wrap {
+        display: block;
+        overflow: hidden;
+      }
+
+      .hero-line {
+        display: block;
+        transform: translateY(112%);
+        transition: transform 0.9s var(--ease-expo);
+      }
+
+      body.hero-ready .hero-line {
+        transform: translateY(0);
+      }
+
+      body.hero-ready .hero-line-wrap:nth-child(2) .hero-line {
+        transition-delay: 0.09s;
+      }
+
+      body.hero-ready .hero-line-wrap:nth-child(3) .hero-line {
+        transition-delay: 0.18s;
+      }
+
+      .hero-cta-row {
+        margin-top: 1.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 0.8s var(--ease-expo) 0.28s, transform 0.8s var(--ease-expo) 0.28s;
+      }
+
+      body.hero-ready .hero-cta-row {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.9rem 1.6rem;
+        background-color: var(--accent);
+        color: var(--ink-light);
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.2s ease, transform 0.2s var(--ease-expo);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--accent-hover);
+        transform: translateY(-2px);
+      }
+
+      .btn-ghost-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.9rem 1.4rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        color: var(--ink-light);
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      .btn-ghost-light:hover {
+        background: var(--ink-light);
+        color: var(--ink-dark);
+      }
+
+      /* Chef's Specials Carousel Card */
+      .specials-card {
+        background: rgba(11, 11, 10, 0.84);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 1rem;
+        padding: 1.35rem;
+        color: var(--ink-light);
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.85s var(--ease-expo) 0.34s, transform 0.85s var(--ease-expo) 0.34s;
+      }
+
+      body.hero-ready .specials-card {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .specials-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid var(--hairline-dark);
+      }
+
+      .specials-kicker {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .specials-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .specials-btn {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        border: 1px solid var(--hairline-dark);
+        background: transparent;
+        color: var(--ink-light);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+      }
+
+      .specials-btn:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .specials-viewport {
+        overflow: hidden;
+        padding-top: 1rem;
+      }
+
+      .specials-track {
+        display: flex;
+        will-change: transform;
+      }
+
+      .special-slide {
+        flex: 0 0 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .special-slide-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.75rem;
+      }
+
+      .special-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .special-price {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .special-jp {
+        font-size: 0.85rem;
+        color: var(--ink-light-muted);
+      }
+
+      .special-desc {
+        font-size: 0.84rem;
+        color: var(--ink-light-muted);
+        line-height: 1.45;
+        margin: 0.25rem 0 0;
+      }
+
+      .specials-dots {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 1rem;
+        font-size: 0.74rem;
+        color: var(--ink-light-muted);
+      }
+
+      /* As Featured In Grid */
+      .featured-bar {
+        border-top: 1px solid var(--hairline-dark);
+        padding-top: 1.25rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+        align-items: center;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.8s var(--ease-expo) 0.4s, transform 0.8s var(--ease-expo) 0.4s;
+      }
+
+      body.hero-ready .featured-bar {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (min-width: 768px) {
+        .featured-bar {
+          grid-template-columns: auto 1fr;
+          gap: 2.5rem;
+        }
+      }
+
+      .featured-label {
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-light-muted);
+        white-space: nowrap;
+      }
+
+      .featured-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.85rem 1.5rem;
+      }
+
+      @media (min-width: 640px) {
+        .featured-grid {
+          grid-template-columns: repeat(5, 1fr);
+        }
+      }
+
+      .featured-item {
+        font-size: 0.88rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: rgba(255, 255, 255, 0.82);
+        white-space: nowrap;
+      }
+
+      /* ==========================================================
+         3B. STORY SECTION
+         ========================================================== */
+      .story {
+        background-color: var(--bg-page);
+        padding-block: clamp(4.5rem, 9vw, 8.5rem);
+      }
+
+      .story-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      @media (min-width: 900px) {
+        .story-grid {
+          grid-template-columns: 0.35fr 0.65fr;
+          gap: 4rem;
+        }
+      }
+
+      .section-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .section-kicker .jp {
+        font-size: 1rem;
+        color: var(--ink-dark);
+      }
+
+      .story-statement {
+        margin: 0;
+        font-size: clamp(1.85rem, 3.6vw, 3.25rem);
+        font-weight: 500;
+        line-height: 1.14;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .story-sub {
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--hairline-light);
+      }
+
+      @media (min-width: 640px) {
+        .story-sub {
+          grid-template-columns: 1fr auto;
+          align-items: end;
+        }
+      }
+
+      .story-copy {
+        margin: 0;
+        max-width: 40ch;
+        font-size: 0.98rem;
+        color: var(--ink-muted);
+        line-height: 1.65;
+      }
+
+      .btn-dark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.85rem 1.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--ink-dark);
+        background: var(--ink-dark);
+        color: var(--ink-light);
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .btn-dark:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+
+      /* ==========================================================
+         3C. FRESH BAND (Four-Pill "Fresh / Fish -> Daily" Band)
+         ========================================================== */
+      .fresh-band {
+        background-color: var(--bg-warm);
+        border-block: 1px solid var(--hairline-light);
+        padding-block: clamp(3.5rem, 7vw, 6.25rem);
+      }
+
+      .fresh-pills {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .fresh-pill {
+        flex: 1 1 11rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.35rem 1.75rem;
+        border-radius: 999px;
+        background-color: var(--bg-page);
+        border: 1px solid var(--hairline-light);
+        font-size: clamp(1.5rem, 3vw, 2.75rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--ink-dark);
+        cursor: default;
+        will-change: transform;
+        transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      }
+
+      .fresh-pill--arrow {
+        flex: 0 1 auto;
+        min-width: 5.5rem;
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: var(--ink-light);
+      }
+
+      .fresh-pill--dark {
+        background-color: var(--bg-nori);
+        border-color: var(--bg-nori);
+        color: var(--ink-light);
+      }
+
+      .fresh-pill-sub {
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        opacity: 0.65;
+      }
+
+      .fresh-notes {
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+        gap: 1.25rem;
+        font-size: 0.86rem;
+        color: var(--ink-muted);
+      }
+
+      .fresh-notes strong {
+        display: block;
+        color: var(--ink-dark);
+        margin-bottom: 0.2rem;
+      }
+
+      /* ==========================================================
+         3D. SIGNATURE MENU (4-Card Black Nori Cards)
+         ========================================================== */
+      .signature-menu {
+        background-color: var(--bg-page);
+        padding-block: clamp(4.5rem, 8.5vw, 8rem);
+      }
+
+      .section-header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 2.75rem;
+      }
+
+      .section-title {
+        margin: 0.6rem 0 0;
+        font-size: clamp(2rem, 3.8vw, 3.25rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 640px) {
+        .menu-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1100px) {
+        .menu-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .menu-card {
+        background-color: var(--bg-nori);
+        color: var(--ink-light);
+        border-radius: 1.15rem;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.35s var(--ease-expo);
+      }
+
+      .menu-card:hover {
+        transform: translateY(-6px);
+      }
+
+      .menu-card-media {
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background-color: var(--bg-nori-elevated);
+      }
+
+      .menu-card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s var(--ease-expo);
+      }
+
+      .menu-card:hover .menu-card-media img {
+        transform: scale(1.06);
+      }
+
+      .menu-card-body {
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      .menu-card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.76rem;
+        color: var(--ink-light-muted);
+        margin-bottom: 0.55rem;
+      }
+
+      .menu-card-tag {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .menu-card-title {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .menu-card-jp {
+        margin-top: 0.2rem;
+        font-size: 0.86rem;
+        color: var(--ink-light-muted);
+      }
+
+      .menu-card-desc {
+        margin: 0.65rem 0 0;
+        font-size: 0.85rem;
+        color: var(--ink-light-muted);
+        line-height: 1.5;
+      }
+
+      .menu-card-footer {
+        padding-top: 1rem;
+        border-top: 1px solid var(--hairline-dark);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .menu-card-price {
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      .menu-card-btn {
+        padding: 0.48rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--hairline-dark);
+        background: transparent;
+        color: var(--ink-light);
+        font-size: 0.76rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .menu-card-btn:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      /* ==========================================================
+         3E. EXPERIENCES (4-Row Hover-Fill List)
+         ========================================================== */
+      .experiences {
+        background-color: var(--bg-warm);
+        border-top: 1px solid var(--hairline-light);
+        padding-block: clamp(4.5rem, 8.5vw, 8rem);
+      }
+
+      .exp-list {
+        margin-top: 2.5rem;
+        border-top: 1px solid var(--hairline-light);
+      }
+
+      .exp-row {
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid var(--hairline-light);
+        cursor: pointer;
+        transition: color 0.3s ease;
+      }
+
+      .exp-row::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: var(--bg-nori);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.42s var(--ease-expo);
+        z-index: 0;
+      }
+
+      .exp-row:hover::before,
+      .exp-row:focus-within::before {
+        transform: scaleY(1);
+      }
+
+      .exp-row-inner {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        padding: 1.75rem 0.75rem;
+        display: grid;
+        grid-template-columns: 3.2rem 1fr auto;
+        align-items: center;
+        gap: 1rem 1.75rem;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+      }
+
+      @media (min-width: 768px) {
+        .exp-row-inner {
+          padding: 2.15rem 1.5rem;
+          grid-template-columns: 4rem 1.2fr 1fr auto;
+        }
+      }
+
+      .exp-num {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .exp-title-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.75rem;
+      }
+
+      .exp-title {
+        font-size: clamp(1.3rem, 2.3vw, 2rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        transition: color 0.3s ease;
+      }
+
+      .exp-jp {
+        font-size: 0.95rem;
+        color: var(--ink-muted);
+        transition: color 0.3s ease;
+      }
+
+      .exp-detail {
+        display: none;
+        font-size: 0.9rem;
+        color: var(--ink-muted);
+        transition: color 0.3s ease;
+      }
+
+      @media (min-width: 768px) {
+        .exp-detail {
+          display: block;
+        }
+      }
+
+      .exp-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.84rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: color 0.3s ease, transform 0.3s var(--ease-expo);
+      }
+
+      .exp-row:hover .exp-title,
+      .exp-row:hover .exp-action,
+      .exp-row:focus-within .exp-title,
+      .exp-row:focus-within .exp-action {
+        color: var(--ink-light);
+      }
+
+      .exp-row:hover .exp-jp,
+      .exp-row:hover .exp-detail,
+      .exp-row:focus-within .exp-jp,
+      .exp-row:focus-within .exp-detail {
+        color: var(--ink-light-muted);
+      }
+
+      .exp-row:hover .exp-action {
+        transform: translateX(4px);
+      }
+
+      /* ==========================================================
+         3F. STATS (Black Panel with Scroll-Driven Count-Ups)
+         ========================================================== */
+      .stats {
+        background-color: var(--bg-nori);
+        color: var(--ink-light);
+        padding-block: clamp(4.5rem, 8.5vw, 7.5rem);
+        border-bottom: 1px solid var(--hairline-dark);
+      }
+
+      .stats-grid {
+        margin-top: 2.75rem;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2.25rem 1.75rem;
+        border-top: 1px solid var(--hairline-dark);
+        padding-top: 2.75rem;
+      }
+
+      @media (min-width: 900px) {
+        .stats-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .stat-value-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.25rem;
+      }
+
+      .stat-value {
+        font-size: clamp(2.6rem, 5.2vw, 4.5rem);
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      .stat-unit {
+        font-size: clamp(1.2rem, 2vw, 1.75rem);
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .stat-label {
+        font-size: 0.88rem;
+        color: var(--ink-light-muted);
+      }
+
+      /* ==========================================================
+         4. FOOTER (Black, Reservation CTA, Columns, Hours, Watermark)
+         ========================================================== */
+      .site-footer {
+        background-color: var(--bg-nori);
+        color: var(--ink-light);
+        padding-top: clamp(4.5rem, 8vw, 7rem);
+        overflow: hidden;
+      }
+
+      .footer-cta-band {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem;
+        padding-bottom: 3.5rem;
+        border-bottom: 1px solid var(--hairline-dark);
+      }
+
+      .footer-cta-title {
+        margin: 0.65rem 0 0;
+        font-size: clamp(2rem, 4.4vw, 3.75rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        max-width: 15ch;
+      }
+
+      .footer-columns {
+        padding-block: 3.25rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: 2.25rem;
+      }
+
+      .footer-col-title {
+        margin: 0 0 1rem;
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--ink-light-muted);
+      }
+
+      .footer-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        font-size: 0.9rem;
+      }
+
+      .footer-list a:hover {
+        color: var(--accent);
+      }
+
+      .footer-hours-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      .footer-hours-row span:last-child {
+        color: var(--ink-light-muted);
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 1.25rem;
+        border-top: 1px solid var(--hairline-dark);
+        font-size: 0.78rem;
+        color: var(--ink-light-muted);
+      }
+
+      .footer-watermark {
+        margin-top: 1.5rem;
+        font-size: clamp(5rem, 22vw, 21rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 0.78;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.06);
+        user-select: none;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      /* ==========================================================
+         5. NAV MENU (Full-Screen Dark Overlay)
+         ========================================================== */
+      .nav-menu {
+        position: fixed;
+        inset: 0;
+        z-index: 400;
+        background-color: var(--bg-nori);
+        color: var(--ink-light);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.5rem 2.75rem 2.5rem;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-2%);
+        transition: opacity 0.36s var(--ease-expo), transform 0.42s var(--ease-expo);
+      }
+
+      .nav-menu.is-open {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .nav-menu-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .nav-menu-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin-block: 2rem;
+      }
+
+      .nav-menu-link {
+        display: flex;
+        align-items: baseline;
+        gap: 1.25rem;
+        font-size: clamp(2rem, 5.2vw, 4.25rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+        padding-block: 0.25rem;
+        transition: color 0.2s ease, transform 0.3s var(--ease-expo);
+      }
+
+      .nav-menu-link:hover {
+        color: var(--accent);
+        transform: translateX(0.5rem);
+      }
+
+      .nav-menu-link-num {
+        font-size: 0.85rem;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .nav-menu-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--hairline-dark);
+        font-size: 0.86rem;
+        color: var(--ink-light-muted);
+      }
+
+      /* ==========================================================
+         6. RESERVATION MODAL
+         ========================================================== */
+      .reservation-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.26s ease;
+      }
+
+      .reservation-modal.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(11, 11, 10, 0.74);
+        backdrop-filter: blur(8px);
+      }
+
+      .modal-panel {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 34rem;
+        max-height: 92svh;
+        overflow-y: auto;
+        background-color: var(--bg-page);
+        color: var(--ink-dark);
+        border-radius: 1.15rem;
+        padding: 2rem;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.36);
+        will-change: transform, opacity;
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--hairline-light);
+      }
+
+      .modal-title {
+        margin: 0.35rem 0 0;
+        font-size: 1.65rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .modal-close {
+        width: 2.35rem;
+        height: 2.35rem;
+        border-radius: 50%;
+        border: 1px solid var(--hairline-light);
+        background: var(--bg-warm);
+        color: var(--ink-dark);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      .modal-close:hover {
+        background: var(--ink-dark);
+        color: var(--ink-light);
+      }
+
+      .modal-form {
+        margin-top: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 520px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .field-label {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        margin-bottom: 0.38rem;
+        color: var(--ink-dark);
+      }
+
+      .field-input {
+        width: 100%;
+        height: 2.75rem;
+        padding: 0 0.9rem;
+        border-radius: 0.55rem;
+        border: 1px solid var(--hairline-light);
+        background-color: var(--bg-warm);
+        color: var(--ink-dark);
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .field-input:focus {
+        border-color: var(--accent);
+        background-color: var(--bg-page);
+      }
+
+      .field-textarea {
+        height: auto;
+        padding: 0.75rem 0.9rem;
+        resize: vertical;
+      }
+
+      .form-error {
+        font-size: 0.8rem;
+        color: var(--accent);
+        margin: 0;
+      }
+
+      .modal-confirmed {
+        margin-top: 1.5rem;
+        padding: 1.35rem;
+        background: var(--bg-warm);
+        border-radius: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .modal-confirmed-badge {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #1f7a4c;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Scroll Reveal Utility */
+      [data-reveal] {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.8s var(--ease-expo), transform 0.8s var(--ease-expo);
+      }
+
+      [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+        [data-reveal] {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="is-locked">
+    <!-- 1. PAGE LOADER -->
+    <div class="page-loader" id="pageLoader" aria-hidden="true">
+      <div class="loader-top">
+        <span>Omakase Sushi Bar</span>
+        <span>Kyoto · San Francisco</span>
+      </div>
+      <div class="loader-center">
+        <div class="loader-brand">
+          <span class="loader-glyph jp">光</span>
+          <span class="loader-wordmark">HIKARI</span>
+        </div>
+        <span class="loader-count tabular" id="loaderCount">000</span>
+      </div>
+      <div class="loader-progress-track">
+        <div class="loader-progress-fill" id="loaderFill"></div>
+      </div>
+    </div>
+
+    <!-- 2. HEADER -->
+    <header class="site-header" id="siteHeader">
+      <a href="#hero" class="header-brand">
+        <span class="jp">光</span>
+        <span>HIKARI</span>
+      </a>
+
+      <div class="header-status" aria-live="polite">
+        <span class="tabular" id="liveClock">--:--:--</span>
+        <span class="status-sep" aria-hidden="true">/</span>
+        <span class="status-badge">
+          <span class="status-indicator" id="openDot" aria-hidden="true"></span>
+          <span id="openLabel">Checking hours</span>
+        </span>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn-header btn-header-reserve"
+          data-open-reserve="Counter Omakase"
+        >
+          Reserve
+        </button>
+        <button
+          type="button"
+          class="btn-header"
+          id="menuToggleBtn"
+          aria-expanded="false"
+          aria-controls="navMenu"
+        >
+          Menu
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. MAIN -->
+    <main id="mainContent">
+      <!-- 3A. HERO -->
+      <section class="hero" id="hero">
+        <div class="hero-media">
+          <img
+            class="hero-base-img"
+            id="heroBeforeImg"
+            src="/src/assets/images/hero_raw_fish_1796567574159.jpg"
+            alt="Raw Toyosu bluefin tuna, marbled salmon, and Hokkaido scallop on crushed ice before preparation"
+            referrerpolicy="no-referrer"
+          />
+          <canvas
+            class="hero-liquid-canvas"
+            id="heroLiquidCanvas"
+            aria-hidden="true"
+          ></canvas>
+        </div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-watermark" id="heroWatermark" aria-hidden="true">HIKARI</div>
+
+        <div class="hero-inner">
+          <div class="hero-top-hint">
+            <span class="jp">お任せ</span>
+            <span>Move cursor to reveal finished nigiri</span>
+          </div>
+
+          <div class="hero-main-row">
+            <div>
+              <h1 class="hero-headline">
+                <span class="hero-line-wrap">
+                  <span class="hero-line">Precision cut.</span>
+                </span>
+                <span class="hero-line-wrap">
+                  <span class="hero-line">Warm akazu rice.</span>
+                </span>
+                <span class="hero-line-wrap">
+                  <span class="hero-line">Twelve seats nightly.</span>
+                </span>
+              </h1>
+
+              <div class="hero-cta-row">
+                <button
+                  type="button"
+                  class="btn-primary"
+                  data-open-reserve="Counter Omakase"
+                >
+                  Book a table
+                </button>
+                <a href="#signature-menu" class="btn-ghost-light">
+                  Explore menu
+                </a>
+              </div>
+            </div>
+
+            <!-- Chef's Specials Carousel Card -->
+            <aside class="specials-card" aria-label="Chef's Specials">
+              <div class="specials-head">
+                <span class="specials-kicker">Chef's Specials</span>
+                <div class="specials-nav">
+                  <button
+                    type="button"
+                    class="specials-btn"
+                    id="specialPrev"
+                    aria-label="Previous chef special"
+                  >
+                    &#8592;
+                  </button>
+                  <button
+                    type="button"
+                    class="specials-btn"
+                    id="specialNext"
+                    aria-label="Next chef special"
+                  >
+                    &#8594;
+                  </button>
+                </div>
+              </div>
+
+              <div class="specials-viewport">
+                <div class="specials-track" id="specialsTrack">
+                  <div class="special-slide">
+                    <div class="special-slide-top">
+                      <span class="special-name">Oma Otoro Nigiri</span>
+                      <span class="special-price tabular">$28</span>
+                    </div>
+                    <span class="special-jp jp">大間産本鮪大トロ</span>
+                    <p class="special-desc">
+                      10-day cedar-aged winter bluefin belly scored with kakushi-bocho and brushed
+                      with house nikiri soy.
+                    </p>
+                  </div>
+                  <div class="special-slide">
+                    <div class="special-slide-top">
+                      <span class="special-name">Rishiri Bafun Uni</span>
+                      <span class="special-price tabular">$26</span>
+                    </div>
+                    <span class="special-jp jp">利尻馬糞雲丹</span>
+                    <p class="special-desc">
+                      Sweet red Hokkaido sea urchin wrapped in first-harvest Ariake nori with warm
+                      akazu shari.
+                    </p>
+                  </div>
+                  <div class="special-slide">
+                    <div class="special-slide-top">
+                      <span class="special-name">Binchotan Seared Nodoguro</span>
+                      <span class="special-price tabular">$31</span>
+                    </div>
+                    <span class="special-jp jp">のどぐろ炙り</span>
+                    <p class="special-desc">
+                      Blackthroat seaperch blistered over white charcoal, finished with grated
+                      daikon and sudachi zest.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="specials-dots">
+                <span class="tabular" id="specialCounter">01 / 03</span>
+                <span>Nightly Toyosu Dispatch</span>
+              </div>
+            </aside>
+          </div>
+
+          <!-- As Featured In Grid -->
+          <div class="featured-bar">
+            <span class="featured-label">As featured in</span>
+            <div class="featured-grid">
+              <span class="featured-item">Michelin Guide</span>
+              <span class="featured-item">Bon Appétit</span>
+              <span class="featured-item">Monocle</span>
+              <span class="featured-item">Eater</span>
+              <span class="featured-item">Wallpaper*</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3B. STORY -->
+      <section class="story" id="story">
+        <div class="container">
+          <div class="story-grid" data-reveal>
+            <div>
+              <span class="section-kicker">
+                <span class="jp">職人技</span>
+                <span>Our Philosophy</span>
+              </span>
+            </div>
+
+            <div>
+              <h2 class="story-statement">
+                Hikari treats Edomae sushi as quiet architecture—where dry-aged fish, three-year
+                fermented akazu vinegar, and body-temperature rice meet in a single unhurried
+                moment.
+              </h2>
+
+              <div class="story-sub">
+                <p class="story-copy">
+                  Led by Head Itamae Kenjiro Sato, our twelve-seat hinoki counter receives whole fish
+                  daily from Toyosu and Hokkaido auctions, resting select loins in cedar chambers
+                  until umami peaks.
+                </p>
+                <button
+                  type="button"
+                  class="btn-dark"
+                  data-open-reserve="Counter Omakase"
+                >
+                  Reserve Counter Seat
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3C. FRESH BAND -->
+      <section class="fresh-band" id="fresh-band">
+        <div class="container">
+          <div class="fresh-pills" data-reveal>
+            <div class="fresh-pill" data-spring-pill>
+              <span>Fresh</span>
+              <span class="fresh-pill-sub jp">鮮度</span>
+            </div>
+            <div class="fresh-pill fresh-pill--dark" data-spring-pill>
+              <span>Fish</span>
+              <span class="fresh-pill-sub jp">魚介</span>
+            </div>
+            <div
+              class="fresh-pill fresh-pill--arrow"
+              data-spring-pill
+              aria-hidden="true"
+            >
+              <span>&#8594;</span>
+            </div>
+            <div class="fresh-pill" data-spring-pill>
+              <span>Daily</span>
+              <span class="fresh-pill-sub jp">毎日</span>
+            </div>
+          </div>
+
+          <div class="fresh-notes" data-reveal>
+            <div>
+              <strong>05:30 Toyosu Air-Freight</strong>
+              <span>Line-caught bluefin, Hokkaido uni, and wild shellfish flown cold nightly.</span>
+            </div>
+            <div>
+              <strong>Jukusei Cedar Maturation</strong>
+              <span>4 to 14 days of controlled aging unlocks deep savory amino richness.</span>
+            </div>
+            <div>
+              <strong>37°C Akazu Shari</strong>
+              <span>Niigata Koshihikari seasoned with aged red sake-lees vinegar in ohitsu tubs.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3D. SIGNATURE MENU (4 Black Cards) -->
+      <section class="signature-menu" id="signature-menu">
+        <div class="container">
+          <div class="section-header-row" data-reveal>
+            <div>
+              <span class="section-kicker">
+                <span class="jp">握り</span>
+                <span>Signature Menu</span>
+              </span>
+              <h2 class="section-title">Four Pillars of the Counter</h2>
+            </div>
+            <button
+              type="button"
+              class="btn-dark"
+              data-open-reserve="Counter Omakase"
+            >
+              Book a table
+            </button>
+          </div>
+
+          <div class="menu-grid">
+            <article class="menu-card" data-reveal>
+              <div class="menu-card-media">
+                <img
+                  src="/src/assets/images/dish_otoro_nigiri_1796565898449.jpg"
+                  alt="Hon-Maguro Otoro Nigiri scored and glazed with nikiri soy"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <div class="menu-card-body">
+                <div>
+                  <div class="menu-card-meta">
+                    <span class="menu-card-tag">01 · Nigiri</span>
+                    <span>2 Pieces</span>
+                  </div>
+                  <h3 class="menu-card-title">Hon-Maguro Otoro</h3>
+                  <div class="menu-card-jp jp">本鮪大トロ握り</div>
+                  <p class="menu-card-desc">
+                    10-day aged Oma bluefin belly, diamond-scored and brushed with warm nikiri soy.
+                  </p>
+                </div>
+                <div class="menu-card-footer">
+                  <span class="menu-card-price tabular">$28</span>
+                  <button
+                    type="button"
+                    class="menu-card-btn"
+                    data-open-reserve="Counter Omakase"
+                  >
+                    Reserve Tasting
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card" data-reveal>
+              <div class="menu-card-media">
+                <img
+                  src="/src/assets/images/dish_salmon_sashimi_1796565898605.jpg"
+                  alt="Ora King Salmon Belly Sashimi over crushed ice with green shiso"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <div class="menu-card-body">
+                <div>
+                  <div class="menu-card-meta">
+                    <span class="menu-card-tag">02 · Sashimi</span>
+                    <span>5 Slices</span>
+                  </div>
+                  <h3 class="menu-card-title">Ora King Salmon Belly</h3>
+                  <div class="menu-card-jp jp">キングサーモン腹身</div>
+                  <p class="menu-card-desc">
+                    Kombu-cured marbled king salmon plated with hand-shaved daikon and fresh wasabi.
+                  </p>
+                </div>
+                <div class="menu-card-footer">
+                  <span class="menu-card-price tabular">$26</span>
+                  <button
+                    type="button"
+                    class="menu-card-btn"
+                    data-open-reserve="Kappo & Sake Pairing"
+                  >
+                    Reserve Tasting
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card" data-reveal>
+              <div class="menu-card-media">
+                <img
+                  src="/src/assets/images/dish_unagi_roll_1796565899591.jpg"
+                  alt="Seared Unagi and Avocado Uramaki topped with toasted sesame"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <div class="menu-card-body">
+                <div>
+                  <div class="menu-card-meta">
+                    <span class="menu-card-tag">03 · Signature Roll</span>
+                    <span>8 Pieces</span>
+                  </div>
+                  <h3 class="menu-card-title">Seared Unagi Uramaki</h3>
+                  <div class="menu-card-jp jp">炙り鰻アボカド巻</div>
+                  <p class="menu-card-desc">
+                    Binchotan-torched freshwater eel, shrimp tempura core, fanned avocado, aged tare.
+                  </p>
+                </div>
+                <div class="menu-card-footer">
+                  <span class="menu-card-price tabular">$24</span>
+                  <button
+                    type="button"
+                    class="menu-card-btn"
+                    data-open-reserve="Counter Omakase"
+                  >
+                    Reserve Tasting
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card" data-reveal>
+              <div class="menu-card-media">
+                <img
+                  src="/src/assets/images/dish_omakase_box_1796565900478.jpg"
+                  alt="Hikari Grand Cedar Omakase Bento with uni, ikura, and seasonal nigiri"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <div class="menu-card-body">
+                <div>
+                  <div class="menu-card-meta">
+                    <span class="menu-card-tag">04 · Cedar Box</span>
+                    <span>12 Pieces</span>
+                  </div>
+                  <h3 class="menu-card-title">Hikari Cedar Omakase</h3>
+                  <div class="menu-card-jp jp">光特製二段折詰</div>
+                  <p class="menu-card-desc">
+                    Two-tier hinoki box with Hokkaido uni, ruby ikura, botan ebi, and five nigiri.
+                  </p>
+                </div>
+                <div class="menu-card-footer">
+                  <span class="menu-card-price tabular">$68</span>
+                  <button
+                    type="button"
+                    class="menu-card-btn"
+                    data-open-reserve="Cedar Bento Dispatch"
+                  >
+                    Order Box
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3E. EXPERIENCES (4-Row Hover-Fill List) -->
+      <section class="experiences" id="experiences">
+        <div class="container">
+          <div class="section-header-row" data-reveal>
+            <div>
+              <span class="section-kicker">
+                <span class="jp">体験</span>
+                <span>Dining Formats</span>
+              </span>
+              <h2 class="section-title">Four Ways to Experience Hikari</h2>
+            </div>
+          </div>
+
+          <div class="exp-list" data-reveal>
+            <div class="exp-row">
+              <button
+                type="button"
+                class="exp-row-inner"
+                data-open-reserve="Counter Omakase"
+              >
+                <span class="exp-num tabular">01</span>
+                <span class="exp-title-wrap">
+                  <span class="exp-title">Counter Omakase</span>
+                  <span class="exp-jp jp">お任せカウンター</span>
+                </span>
+                <span class="exp-detail">18 courses · 12 hinoki seats · $210</span>
+                <span class="exp-action">Reserve &#8594;</span>
+              </button>
+            </div>
+
+            <div class="exp-row">
+              <button
+                type="button"
+                class="exp-row-inner"
+                data-open-reserve="Kappo & Sake Pairing"
+              >
+                <span class="exp-num tabular">02</span>
+                <span class="exp-title-wrap">
+                  <span class="exp-title">Kappo &amp; Sake Pairing</span>
+                  <span class="exp-jp jp">割烹と日本酒</span>
+                </span>
+                <span class="exp-detail">Small seasonal plates · 7 rare Junmai pours · $135</span>
+                <span class="exp-action">Reserve &#8594;</span>
+              </button>
+            </div>
+
+            <div class="exp-row">
+              <button
+                type="button"
+                class="exp-row-inner"
+                data-open-reserve="Private Hinoki Buyout"
+              >
+                <span class="exp-num tabular">03</span>
+                <span class="exp-title-wrap">
+                  <span class="exp-title">Private Hinoki Buyout</span>
+                  <span class="exp-jp jp">貸切カウンター</span>
+                </span>
+                <span class="exp-detail">Full 12-seat counter · Custom cellar · Private chef</span>
+                <span class="exp-action">Inquire &#8594;</span>
+              </button>
+            </div>
+
+            <div class="exp-row">
+              <button
+                type="button"
+                class="exp-row-inner"
+                data-open-reserve="Cedar Bento Dispatch"
+              >
+                <span class="exp-num tabular">04</span>
+                <span class="exp-title-wrap">
+                  <span class="exp-title">Cedar Bento Dispatch</span>
+                  <span class="exp-jp jp">特製折詰</span>
+                </span>
+                <span class="exp-detail">20 boxes nightly · Chilled evening courier · $68</span>
+                <span class="exp-action">Request &#8594;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3F. STATS (Black Panel with Scroll-Driven Count-Ups) -->
+      <section class="stats" id="stats">
+        <div class="container">
+          <div data-reveal>
+            <span class="section-kicker">
+              <span class="jp">数値</span>
+              <span>By the Numbers</span>
+            </span>
+            <h2 class="section-title">Craft Measured in Degrees and Days</h2>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-value-row">
+                <span class="stat-value tabular" data-count-to="12" data-pad="2">00</span>
+              </div>
+              <span class="stat-label">Intimate hinoki counter seats nightly</span>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-value-row">
+                <span class="stat-value tabular" data-count-to="14" data-pad="2">00</span>
+                <span class="stat-unit">d</span>
+              </div>
+              <span class="stat-label">Maximum cedar dry-aging for Oma bluefin</span>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-value-row">
+                <span class="stat-value tabular" data-count-to="37" data-pad="2">00</span>
+                <span class="stat-unit">°C</span>
+              </div>
+              <span class="stat-label">Body-temperature akazu shari serving point</span>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-value-row">
+                <span class="stat-value tabular" data-count-to="365" data-pad="3">000</span>
+                <span class="stat-unit">+</span>
+              </div>
+              <span class="stat-label">Morning Toyosu &amp; Pacific sourcing dispatches</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. FOOTER -->
+    <footer class="site-footer" id="footer">
+      <div class="container">
+        <div class="footer-cta-band">
+          <div>
+            <span class="section-kicker">
+              <span class="jp">予約</span>
+              <span>Evening Seatings</span>
+            </span>
+            <h2 class="footer-cta-title">Claim your seat at the counter.</h2>
+          </div>
+
+          <button
+            type="button"
+            class="btn-primary"
+            data-open-reserve="Counter Omakase"
+          >
+            Reserve a table &#8594;
+          </button>
+        </div>
+
+        <div class="footer-columns">
+          <div>
+            <h3 class="footer-col-title">Navigation</h3>
+            <ul class="footer-list">
+              <li><a href="#hero">Home</a></li>
+              <li><a href="#story">Philosophy</a></li>
+              <li><a href="#signature-menu">Signature Menu</a></li>
+              <li><a href="#experiences">Experiences</a></li>
+              <li><a href="#stats">Craft Figures</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Location &amp; Contact</h3>
+            <ul class="footer-list">
+              <li>418 Maiden Lane, San Francisco, CA</li>
+              <li><a href="mailto:concierge@hikari-omakase.com">concierge@hikari-omakase.com</a></li>
+              <li class="tabular">(415) 555-0188</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Opening Hours</h3>
+            <ul class="footer-list">
+              <li class="footer-hours-row">
+                <span>Tue – Thu</span>
+                <span class="tabular">17:30 – 22:30</span>
+              </li>
+              <li class="footer-hours-row">
+                <span>Fri – Sun</span>
+                <span class="tabular">17:00 – 23:00</span>
+              </li>
+              <li class="footer-hours-row">
+                <span>Monday</span>
+                <span>Closed</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>&#169; <span id="footerYear"></span> Hikari — Omakase Sushi Bar</span>
+          <span>12 Seats · Edomae Tradition</span>
+        </div>
+      </div>
+
+      <div class="footer-watermark" aria-hidden="true">HIKARI</div>
+    </footer>
+
+    <!-- 5. NAV MENU (Full-Screen Dark Overlay) -->
+    <nav
+      class="nav-menu"
+      id="navMenu"
+      aria-label="Full-screen navigation"
+      aria-hidden="true"
+    >
+      <div class="nav-menu-top">
+        <a href="#hero" class="header-brand" data-nav-link>
+          <span class="jp">光</span>
+          <span>HIKARI</span>
+        </a>
+
+        <button
+          type="button"
+          class="btn-header"
+          id="navCloseBtn"
+          aria-label="Close navigation menu"
+        >
+          Close
+        </button>
+      </div>
+
+      <div class="nav-menu-links">
+        <a href="#story" class="nav-menu-link" data-nav-link>
+          <span class="nav-menu-link-num tabular">01</span>
+          <span>Our Philosophy</span>
+        </a>
+        <a href="#fresh-band" class="nav-menu-link" data-nav-link>
+          <span class="nav-menu-link-num tabular">02</span>
+          <span>Fresh Fish Daily</span>
+        </a>
+        <a href="#signature-menu" class="nav-menu-link" data-nav-link>
+          <span class="nav-menu-link-num tabular">03</span>
+          <span>Signature Menu</span>
+        </a>
+        <a href="#experiences" class="nav-menu-link" data-nav-link>
+          <span class="nav-menu-link-num tabular">04</span>
+          <span>Experiences</span>
+        </a>
+        <a href="#stats" class="nav-menu-link" data-nav-link>
+          <span class="nav-menu-link-num tabular">05</span>
+          <span>By the Numbers</span>
+        </a>
+      </div>
+
+      <div class="nav-menu-foot">
+        <span>418 Maiden Lane, San Francisco · Tue–Sun 17:30 – 23:00</span>
+        <button
+          type="button"
+          class="btn-primary"
+          data-open-reserve="Counter Omakase"
+        >
+          Book a table
+        </button>
+      </div>
+    </nav>
+
+    <!-- 6. RESERVATION MODAL -->
+    <div
+      class="reservation-modal"
+      id="reservationModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+
+      <div class="modal-panel" id="modalPanel">
+        <div class="modal-head">
+          <div>
+            <span class="section-kicker">
+              <span class="jp">ご予約</span>
+              <span>Counter Booking</span>
+            </span>
+            <h2 class="modal-title" id="modalTitle">Reserve a Table</h2>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            id="modalCloseBtn"
+            aria-label="Close reservation modal"
+          >
+            &#10005;
+          </button>
+        </div>
+
+        <form class="modal-form" id="reservationForm" novalidate>
+          <div>
+            <label class="field-label" for="resExperience">Experience</label>
+            <select class="field-input" id="resExperience">
+              <option value="Counter Omakase">Counter Omakase (18 Courses · $210)</option>
+              <option value="Kappo & Sake Pairing">Kappo &amp; Sake Pairing ($135)</option>
+              <option value="Private Hinoki Buyout">Private Hinoki Buyout (12 Seats)</option>
+              <option value="Cedar Bento Dispatch">Cedar Bento Dispatch ($68)</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="resName">Full Name</label>
+              <input
+                class="field-input"
+                id="resName"
+                type="text"
+                placeholder="Kenji Mori"
+                required
+              />
+            </div>
+            <div>
+              <label class="field-label" for="resEmail">Email Address</label>
+              <input
+                class="field-input"
+                id="resEmail"
+                type="email"
+                placeholder="kenji@example.com"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="resDate">Evening Date</label>
+              <input class="field-input tabular" id="resDate" type="date" required />
+            </div>
+            <div>
+              <label class="field-label" for="resTime">Seating</label>
+              <select class="field-input tabular" id="resTime">
+                <option value="17:30">17:30 — First Seating</option>
+                <option value="19:30" selected>19:30 — Main Counter</option>
+                <option value="21:15">21:15 — Late Tasting</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="resGuests">Guests</label>
+              <select class="field-input tabular" id="resGuests">
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="6">6 Guests</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="resPhone">Phone</label>
+              <input
+                class="field-input tabular"
+                id="resPhone"
+                type="tel"
+                placeholder="(415) 555-0142"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="resNotes">Allergies or Notes (Optional)</label>
+            <textarea
+              class="field-input field-textarea"
+              id="resNotes"
+              rows="2"
+              placeholder="No shellfish, celebrating anniversary..."
+            ></textarea>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <button type="submit" class="btn-primary" style="width: 100%">
+            Confirm Reservation
+          </button>
+        </form>
+
+        <div class="modal-confirmed" id="modalConfirmed" hidden>
+          <span class="modal-confirmed-badge" id="confirmedCode">Confirmed</span>
+          <p id="confirmedSummary" style="margin: 0; font-size: 0.94rem; line-height: 1.55"></p>
+          <button type="button" class="btn-dark" id="confirmedResetBtn">
+            Make Another Request
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      // ================================================================
+      // 0. TINY rAF SPRING HELPER
+      // ================================================================
+      function createSpring({ stiffness = 190, damping = 22, mass = 1, initial = 0, onUpdate }) {
+        let value = initial;
+        let target = initial;
+        let velocity = 0;
+        let rafId = null;
+        let lastTime = performance.now();
+
+        function tick(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.032);
+          lastTime = now;
+          const force = -stiffness * (value - target);
+          const damper = -damping * velocity;
+          velocity += ((force + damper) / mass) * dt;
+          value += velocity * dt;
+          onUpdate(value);
+
+          if (Math.abs(value - target) < 0.0008 && Math.abs(velocity) < 0.0008) {
+            value = target;
+            velocity = 0;
+            onUpdate(value);
+            rafId = null;
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+
+        return {
+          set(nextTarget) {
+            target = nextTarget;
+            if (!rafId) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(tick);
+            }
+          },
+          jump(nextVal) {
+            value = target = nextVal;
+            velocity = 0;
+            onUpdate(value);
+          },
+          get current() {
+            return value;
+          },
+        };
+      }
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ================================================================
+      // 1. LENIS SMOOTH SCROLL (Non-blocking via CDN importmap)
+      // ================================================================
+      let lenis = null;
+      if (!prefersReducedMotion) {
+        import(/* @vite-ignore */ 'lenis')
+          .then(({ default: Lenis }) => {
+            lenis = new Lenis({
+              duration: 1.15,
+              easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+              smoothWheel: true,
+            });
+            function rafLoop(time) {
+              lenis.raf(time);
+              requestAnimationFrame(rafLoop);
+            }
+            requestAnimationFrame(rafLoop);
+          })
+          .catch(() => {
+            // Fallback to native smooth scroll if CDN is unreachable
+          });
+      }
+
+      function scrollToTarget(selector) {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        if (lenis) {
+          lenis.scrollTo(el, { offset: 0 });
+        } else {
+          el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
+      }
+
+      // ================================================================
+      // 2. PAGE LOADER (000 -> 100 -> Slide Up -> Reveal Hero)
+      // ================================================================
+      const pageLoader = document.getElementById('pageLoader');
+      const loaderCount = document.getElementById('loaderCount');
+      const loaderFill = document.getElementById('loaderFill');
+
+      function finishLoader() {
+        pageLoader.classList.add('is-done');
+        document.body.classList.remove('is-locked');
+        window.setTimeout(() => {
+          document.body.classList.add('hero-ready');
+        }, 180);
+      }
+
+      if (prefersReducedMotion) {
+        loaderCount.textContent = '100';
+        loaderFill.style.transform = 'scaleX(1)';
+        finishLoader();
+      } else {
+        const duration = 1100;
+        const start = performance.now();
+        function stepLoader(now) {
+          const t = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const pct = Math.round(eased * 100);
+          loaderCount.textContent = String(pct).padStart(3, '0');
+          loaderFill.style.transform = `scaleX(${eased})`;
+
+          if (t < 1) {
+            requestAnimationFrame(stepLoader);
+          } else {
+            window.setTimeout(finishLoader, 160);
+          }
+        }
+        requestAnimationFrame(stepLoader);
+      }
+
+      // ================================================================
+      // 3. LIVE CLOCK, OPEN/CLOSED STATUS & HEADER SCROLL STATE
+      // ================================================================
+      const siteHeader = document.getElementById('siteHeader');
+      const liveClock = document.getElementById('liveClock');
+      const openDot = document.getElementById('openDot');
+      const openLabel = document.getElementById('openLabel');
+      const footerYear = document.getElementById('footerYear');
+      footerYear.textContent = String(new Date().getFullYear());
+
+      function updateClockAndStatus() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        liveClock.textContent = `${hh}:${mm}:${ss}`;
+
+        const day = now.getDay(); // 0=Sun, 1=Mon
+        const minutesOfDay = now.getHours() * 60 + now.getMinutes();
+        const isMon = day === 1;
+        const isWeekend = day === 0 || day === 5 || day === 6;
+        const openMin = isWeekend ? 17 * 60 : 17 * 60 + 30;
+        const closeMin = isWeekend ? 23 * 60 : 22 * 60 + 30;
+        const isOpen = !isMon && minutesOfDay >= openMin && minutesOfDay < closeMin;
+
+        openDot.classList.toggle('is-closed', !isOpen);
+        openLabel.textContent = isOpen ? 'Open now' : 'Closed';
+      }
+      updateClockAndStatus();
+      window.setInterval(updateClockAndStatus, 1000);
+
+      const heroEl = document.getElementById('hero');
+      const heroWatermark = document.getElementById('heroWatermark');
+
+      function updateHeaderOnScroll() {
+        const y = window.scrollY;
+        const heroBottom = heroEl.offsetHeight - 80;
+        siteHeader.classList.toggle('is-scrolled', y > heroBottom);
+
+        if (!prefersReducedMotion && y < heroEl.offsetHeight * 1.2) {
+          heroWatermark.style.transform = `translateY(calc(-54% + ${y * 0.14}px))`;
+        }
+      }
+      window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+
+      // ================================================================
+      // 4. HERO LIQUID CURSOR REVEAL (Before/After Brush Trail)
+      // ================================================================
+      const liquidCanvas = document.getElementById('heroLiquidCanvas');
+      const ctx = liquidCanvas.getContext('2d');
+      const afterImg = new Image();
+      afterImg.src = '/src/assets/images/hero_omakase_platter_1796565898638.jpg';
+
+      // Offscreen mask canvas for soft fluid brush trail
+      const maskCanvas = document.createElement('canvas');
+      const maskCtx = maskCanvas.getContext('2d');
+
+      const pointer = { x: 0.5, y: 0.5, active: false, vx: 0, vy: 0 };
+      const brushTrails = [];
+
+      const springX = createSpring({
+        stiffness: 170,
+        damping: 24,
+        initial: window.innerWidth * 0.55,
+        onUpdate: (v) => {
+          currentBrushX = v;
+        },
+      });
+      const springY = createSpring({
+        stiffness: 170,
+        damping: 24,
+        initial: window.innerHeight * 0.45,
+        onUpdate: (v) => {
+          currentBrushY = v;
+        },
+      });
+      let currentBrushX = window.innerWidth * 0.55;
+      let currentBrushY = window.innerHeight * 0.45;
+      let lastTrailX = currentBrushX;
+      let lastTrailY = currentBrushY;
+
+      function resizeLiquidCanvas() {
+        const rect = heroEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        liquidCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        liquidCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        maskCanvas.width = liquidCanvas.width;
+        maskCanvas.height = liquidCanvas.height;
+      }
+      resizeLiquidCanvas();
+      window.addEventListener('resize', resizeLiquidCanvas);
+
+      function addBrushDrop(x, y, radius) {
+        brushTrails.push({
+          x,
+          y,
+          radius,
+          alpha: 1,
+          created: performance.now(),
+        });
+        if (brushTrails.length > 52) {
+          brushTrails.shift();
+        }
+      }
+
+      heroEl.addEventListener('pointermove', (e) => {
+        const rect = heroEl.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        pointer.active = true;
+        springX.set(x);
+        springY.set(y);
+      });
+
+      heroEl.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+
+      function drawCoverImage(targetCtx, img, w, h) {
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const boxRatio = w / h;
+        let drawW, drawH, offsetX, offsetY;
+        if (boxRatio > imgRatio) {
+          drawW = w;
+          drawH = w / imgRatio;
+          offsetX = 0;
+          offsetY = (h - drawH) * 0.5;
+        } else {
+          drawH = h;
+          drawW = h * imgRatio;
+          offsetX = (w - drawW) * 0.5;
+          offsetY = 0;
+        }
+        targetCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      }
+
+      let ambientAngle = 0;
+      function renderLiquidHero(now) {
+        const w = liquidCanvas.width;
+        const h = liquidCanvas.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (afterImg.complete && afterImg.naturalWidth > 0) {
+          const dx = currentBrushX - lastTrailX;
+          const dy = currentBrushY - lastTrailY;
+          const dist = Math.hypot(dx, dy);
+
+          if (pointer.active && dist > 3) {
+            const speedRadius = Math.min(185, 110 + dist * 0.9);
+            addBrushDrop(currentBrushX * dpr, currentBrushY * dpr, speedRadius * dpr);
+            lastTrailX = currentBrushX;
+            lastTrailY = currentBrushY;
+          } else if (!pointer.active && !prefersReducedMotion) {
+            // Subtle ambient liquid drift so users immediately discover the reveal
+            ambientAngle += 0.015;
+            const ax = (w * 0.52) + Math.cos(ambientAngle) * (w * 0.14);
+            const ay = (h * 0.44) + Math.sin(ambientAngle * 1.3) * (h * 0.09);
+            if (Math.random() < 0.35) {
+              addBrushDrop(ax, ay, 115 * dpr);
+            }
+          }
+
+          maskCtx.clearRect(0, 0, w, h);
+          for (let i = brushTrails.length - 1; i >= 0; i--) {
+            const drop = brushTrails[i];
+            const age = (now - drop.created) / 1900;
+            if (age >= 1) {
+              brushTrails.splice(i, 1);
+              continue;
+            }
+            const alpha = Math.pow(1 - age, 1.6);
+            const r = drop.radius * (1 + age * 0.35);
+            const grad = maskCtx.createRadialGradient(drop.x, drop.y, r * 0.12, drop.x, drop.y, r);
+            grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
+            grad.addColorStop(0.55, `rgba(255,255,255,${alpha * 0.65})`);
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            maskCtx.fillStyle = grad;
+            maskCtx.beginPath();
+            maskCtx.arc(drop.x, drop.y, r, 0, Math.PI * 2);
+            maskCtx.fill();
+          }
+
+          ctx.clearRect(0, 0, w, h);
+          ctx.save();
+          ctx.drawImage(maskCanvas, 0, 0);
+          ctx.globalCompositeOperation = 'source-in';
+          drawCoverImage(ctx, afterImg, w, h);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(renderLiquidHero);
+      }
+      requestAnimationFrame(renderLiquidHero);
+
+      // ================================================================
+      // 5. CHEF'S SPECIALS CAROUSEL (rAF Spring Slide)
+      // ================================================================
+      const specialsTrack = document.getElementById('specialsTrack');
+      const specialCounter = document.getElementById('specialCounter');
+      const totalSpecials = 3;
+      let specialIndex = 0;
+
+      const carouselSpring = createSpring({
+        stiffness: 240,
+        damping: 26,
+        initial: 0,
+        onUpdate: (val) => {
+          specialsTrack.style.transform = `translate3d(${val}%, 0, 0)`;
+        },
+      });
+
+      function goSpecial(nextIdx) {
+        specialIndex = (nextIdx + totalSpecials) % totalSpecials;
+        carouselSpring.set(-specialIndex * 100);
+        specialCounter.textContent = `${String(specialIndex + 1).padStart(2, '0')} / 0${totalSpecials}`;
+      }
+
+      document.getElementById('specialPrev').addEventListener('click', () => goSpecial(specialIndex - 1));
+      document.getElementById('specialNext').addEventListener('click', () => goSpecial(specialIndex + 1));
+
+      // ================================================================
+      // 6. FOUR-PILL SPRING HOVER MICRO-INTERACTIONS
+      // ================================================================
+      document.querySelectorAll('[data-spring-pill]').forEach((pill) => {
+        const scaleSpring = createSpring({
+          stiffness: 320,
+          damping: 18,
+          initial: 1,
+          onUpdate: (s) => {
+            pill.style.transform = `scale(${s})`;
+          },
+        });
+        pill.addEventListener('pointerenter', () => {
+          if (!prefersReducedMotion) scaleSpring.set(1.045);
+        });
+        pill.addEventListener('pointerleave', () => {
+          scaleSpring.set(1);
+        });
+      });
+
+      // ================================================================
+      // 7. SCROLL REVEALS & COUNT-UP STATS
+      // ================================================================
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
+
+      const countObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const target = Number(el.dataset.countTo || 0);
+            const pad = Number(el.dataset.pad || 2);
+            countObserver.unobserve(el);
+
+            if (prefersReducedMotion) {
+              el.textContent = String(target).padStart(pad, '0');
+              return;
+            }
+
+            const startTime = performance.now();
+            const dur = 1250;
+            function stepCount(now) {
+              const t = Math.min((now - startTime) / dur, 1);
+              const eased = 1 - Math.pow(1 - t, 3);
+              el.textContent = String(Math.round(eased * target)).padStart(pad, '0');
+              if (t < 1) requestAnimationFrame(stepCount);
+            }
+            requestAnimationFrame(stepCount);
+          });
+        },
+        { threshold: 0.35 }
+      );
+      document.querySelectorAll('[data-count-to]').forEach((el) => countObserver.observe(el));
+
+      // ================================================================
+      // 8. FULL-SCREEN NAV MENU OVERLAY
+      // ================================================================
+      const navMenu = document.getElementById('navMenu');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const navCloseBtn = document.getElementById('navCloseBtn');
+
+      function openNavMenu() {
+        navMenu.classList.add('is-open');
+        navMenu.setAttribute('aria-hidden', 'false');
+        menuToggleBtn.setAttribute('aria-expanded', 'true');
+        if (lenis) lenis.stop();
+        document.body.classList.add('is-locked');
+      }
+
+      function closeNavMenu() {
+        navMenu.classList.remove('is-open');
+        navMenu.setAttribute('aria-hidden', 'true');
+        menuToggleBtn.setAttribute('aria-expanded', 'false');
+        if (lenis) lenis.start();
+        document.body.classList.remove('is-locked');
+      }
+
+      menuToggleBtn.addEventListener('click', openNavMenu);
+      navCloseBtn.addEventListener('click', closeNavMenu);
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const href = anchor.getAttribute('href');
+          if (!href || href === '#') return;
+          e.preventDefault();
+          if (navMenu.classList.contains('is-open')) {
+            closeNavMenu();
+          }
+          window.setTimeout(() => scrollToTarget(href), 60);
+        });
+      });
+
+      // ================================================================
+      // 9. RESERVATION MODAL (Spring Panel + Validated Stub Submit)
+      // ================================================================
+      const modal = document.getElementById('reservationModal');
+      const modalPanel = document.getElementById('modalPanel');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const resForm = document.getElementById('reservationForm');
+      const resExperience = document.getElementById('resExperience');
+      const resDate = document.getElementById('resDate');
+      const resName = document.getElementById('resName');
+      const resEmail = document.getElementById('resEmail');
+      const resTime = document.getElementById('resTime');
+      const resGuests = document.getElementById('resGuests');
+      const formError = document.getElementById('formError');
+      const modalConfirmed = document.getElementById('modalConfirmed');
+      const confirmedCode = document.getElementById('confirmedCode');
+      const confirmedSummary = document.getElementById('confirmedSummary');
+      const confirmedResetBtn = document.getElementById('confirmedResetBtn');
+
+      // Default evening date to tomorrow
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      resDate.value = tomorrow.toISOString().split('T')[0];
+
+      const modalSpring = createSpring({
+        stiffness: 260,
+        damping: 24,
+        initial: 0,
+        onUpdate: (p) => {
+          const y = (1 - p) * 26;
+          const s = 0.96 + p * 0.04;
+          modalPanel.style.transform = `translate3d(0, ${y}px, 0) scale(${s})`;
+        },
+      });
+
+      function openReservationModal(experienceName) {
+        if (navMenu.classList.contains('is-open')) closeNavMenu();
+        if (experienceName) resExperience.value = experienceName;
+        formError.hidden = true;
+        resForm.hidden = false;
+        modalConfirmed.hidden = true;
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        if (lenis) lenis.stop();
+        document.body.classList.add('is-locked');
+
+        if (prefersReducedMotion) {
+          modalSpring.jump(1);
+        } else {
+          modalSpring.jump(0);
+          modalSpring.set(1);
+        }
+        window.setTimeout(() => resName.focus(), 80);
+      }
+
+      function closeReservationModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        if (lenis) lenis.start();
+        document.body.classList.remove('is-locked');
+      }
+
+      document.querySelectorAll('[data-open-reserve]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openReservationModal(btn.getAttribute('data-open-reserve'));
+        });
+      });
+
+      modalBackdrop.addEventListener('click', closeReservationModal);
+      modalCloseBtn.addEventListener('click', closeReservationModal);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (modal.classList.contains('is-open')) closeReservationModal();
+          else if (navMenu.classList.contains('is-open')) closeNavMenu();
+        }
+      });
+
+      resForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resEmail.value.trim());
+        if (!resName.value.trim()) {
+          formError.textContent = 'Please enter your full name.';
+          formError.hidden = false;
+          return;
+        }
+        if (!emailOk) {
+          formError.textContent = 'Please enter a valid email address.';
+          formError.hidden = false;
+          return;
+        }
+        if (!resDate.value) {
+          formError.textContent = 'Please select an evening date.';
+          formError.hidden = false;
+          return;
+        }
+
+        formError.hidden = true;
+        const ref = `HK-${Math.floor(1000 + Math.random() * 8999)}`;
+        confirmedCode.textContent = `Reservation ${ref} Confirmed`;
+        confirmedSummary.textContent = `Thank you, ${resName.value.trim()}. Your table for ${resGuests.value} (${resExperience.value}) on ${resDate.value} at ${resTime.value} has been logged. Confirmation sent to ${resEmail.value.trim()}.`;
+        resForm.hidden = true;
+        modalConfirmed.hidden = false;
+      });
+
+      confirmedResetBtn.addEventListener('click', () => {
+        resForm.reset();
+        resDate.value = tomorrow.toISOString().split('T')[0];
+        modalConfirmed.hidden = true;
+        resForm.hidden = false;
+      });
+    </script>
+  </body>
+</html>
